@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <title>CRUD encja</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; }
+    input, textarea { width: 100%; margin: 6px 0; padding: 6px; }
+    button { margin: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Encja CRUD</h1>
+
+  <div>
+    <input id="name" placeholder="Nazwa" />
+    <input id="value" type="number" placeholder="Wartość" />
+    <input id="due" type="date" />
+    <textarea id="notes" placeholder="Notatki"></textarea>
+    <button id="save">Dodaj</button>
+  </div>
+
+  <h2>Lista</h2>
+  <div id="list"></div>
+
+  <script>
+    const api = 'http://localhost:3000/entities';
+
+    async function load() {
+      const res = await fetch(api);
+      const data = await res.json();
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      data.forEach(x => {
+        const d = document.createElement('div');
+        d.innerHTML = `<b>${x.name}</b> (${x.value}) - ${x.due_date}
+          <button onclick="del(${x.id})">Usuń</button>`;
+        list.appendChild(d);
+      });
+    }
+
+    async function del(id) {
+      await fetch(api + '/' + id, { method: 'DELETE' });
+      load();
+    }
+
+    document.getElementById('save').onclick = async () => {
+      const body = {
+        name: document.getElementById('name').value,
+        value: Number(document.getElementById('value').value),
+        due_date: document.getElementById('due').value,
+        notes: document.getElementById('notes').value
+      };
+      await fetch(api, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(body)
+      });
+      load();
+    };
+
+    load();
+  </script>
+</body>
+</html>
